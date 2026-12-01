@@ -11,6 +11,10 @@
 
 - **TUIC backend → Itsusinn v2.1.0 (протокол v5)**: рендер `tuic-server` TOML переведён на `[backend.quinn] congestion_control`, клиентский JSON — на top-level `server`/`uuid`/`password` + `[tls]` + `[backend]`; поле `udp_relay_mode` убрано (в v5 отсутствует)
 
+### Security
+
+- `cargo deny` / `cargo audit`: ignore `RUSTSEC-2026-0620` (curve25519-dalek AVX-512 backend, не собирается на stable; 4.1.3 тянется через vendored rustls и не имеет фикса в 4.x). Остальные advisory (`tokio`, `rustix`, `rustls-webpki`, `webpki-roots`, `etherparse`, `heapless`) закрываются `cargo update`.
+
 ## [0.1.3] - 2026-09-27
 
 ### Changed
