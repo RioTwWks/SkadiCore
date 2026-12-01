@@ -27,7 +27,6 @@ pub struct TuicClientConfig {
     pub ip: Option<String>,
     pub congestion_control: String,
     pub alpn: Vec<String>,
-    pub udp_relay_mode: String,
     /// Пропустить проверку сертификата (lab / self-signed).
     pub allow_insecure: bool,
 }

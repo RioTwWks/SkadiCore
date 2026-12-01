@@ -6,14 +6,14 @@
 #
 # Версии:
 #   hysteria app/v2.10.0
-#   Itsusinn tuic v1.7.2 (linux amd64/musl)
+#   Itsusinn tuic v2.1.0 (linux amd64/musl, TUIC v5)
 #   amneziawg-tools v3.1.20260812 (ubuntu zip)
 #   amneziawg-go v3.1.20260828 (go install; нужен Go ≥ 1.25)
 
 set -euo pipefail
 
 DEST="${DEST:-${1:-/tmp/sidecar-bins}}"
-TUIC_VERSION="${TUIC_VERSION:-v1.7.2}"
+TUIC_VERSION="${TUIC_VERSION:-v2.1.0}"
 AWG_TOOLS_VERSION="${AWG_TOOLS_VERSION:-v3.1.20260812}"
 AWG_GO_VERSION="${AWG_GO_VERSION:-v3.1.20260828}"
 INSTALL_AWG="${INSTALL_AWG:-1}"

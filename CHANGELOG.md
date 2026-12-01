@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **TUIC backend → Itsusinn v2.1.0 (протокол v5)**: рендер `tuic-server` TOML переведён на `[backend.quinn] congestion_control`, клиентский JSON — на top-level `server`/`uuid`/`password` + `[tls]` + `[backend]`; поле `udp_relay_mode` убрано (в v5 отсутствует)
+
 ## [0.1.3] - 2026-09-27
 
 ### Changed

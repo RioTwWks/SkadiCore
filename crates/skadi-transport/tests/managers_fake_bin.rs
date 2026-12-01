@@ -282,7 +282,6 @@ async fn tuic_client_manager_lifecycle() {
         ip: None,
         congestion_control: "bbr".into(),
         alpn: vec!["h3".into()],
-        udp_relay_mode: "native".into(),
         allow_insecure: true,
     };
     let _env = EnvGuard::set(&[("TUIC_CLIENT_BINARY", Some(bin.to_str().unwrap()))]);

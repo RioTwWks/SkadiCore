@@ -13,6 +13,5 @@ password = "change-me-tuic"
 # ip = "127.0.0.1"   # dial IP, если server — hostname из сертификата
 congestion_control = "bbr"
 alpn = ["h3"]
-udp_relay_mode = "native"
 # Для self-signed (lab):
 allow_insecure = true

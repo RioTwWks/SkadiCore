@@ -537,9 +537,10 @@ alpn = ["h3"]
 
 Клиент: `examples/client-tuic/` (`TUIC_CLIENT_BINARY`). Пример сервера: `examples/tuic/`.
 
-Сгенерированный `tuic-server` TOML (Itsusinn 1.7+): `dual_stack = false`,
-`[experimental] drop_loopback/drop_private = false` (иначе LAN/loopback режутся ACL —
-ломает e2e и доступ к private через туннель).
+Сгенерированный `tuic-server` TOML (Itsusinn TUIC v2.x, протокол v5):
+`dual_stack = false`, `[backend.quinn] congestion_control`, `[experimental]
+drop_loopback/drop_private = false` (иначе LAN/loopback режутся ACL — ломает e2e
+и доступ к private через туннель).
 
 ---
 
@@ -1372,7 +1373,6 @@ allow_insecure = false
 | `ip` | string? | Dial IP (обход DNS) |
 | `congestion_control` | string | `bbr` по умолчанию |
 | `alpn` | string[] | `["h3"]` |
-| `udp_relay_mode` | string | `native` по умолчанию |
 | `allow_insecure` | bool | Не проверять сертификат (lab) |
 
 Env: `TUIC_CLIENT_BINARY`. Пример: `examples/client-tuic/`.

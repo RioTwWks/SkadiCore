@@ -56,8 +56,6 @@ pub struct TuicClientFileConfig {
     pub congestion_control: String,
     #[serde(default = "default_tuic_alpn")]
     pub alpn: Vec<String>,
-    #[serde(default = "default_tuic_udp_mode")]
-    pub udp_relay_mode: String,
     #[serde(default)]
     pub allow_insecure: bool,
 }
@@ -68,10 +66,6 @@ fn default_tuic_cc() -> String {
 
 fn default_tuic_alpn() -> Vec<String> {
     vec!["h3".to_string()]
-}
-
-fn default_tuic_udp_mode() -> String {
-    "native".to_string()
 }
 
 /// Клиентский режим AmneziaWG (`skadicore client` + amneziawg-go).
@@ -636,7 +630,6 @@ impl ClientConfig {
             ip: tuic.ip.clone(),
             congestion_control: tuic.congestion_control.clone(),
             alpn: tuic.alpn.clone(),
-            udp_relay_mode: tuic.udp_relay_mode.clone(),
             allow_insecure: tuic.allow_insecure,
         })
     }
