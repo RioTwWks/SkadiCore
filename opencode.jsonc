@@ -1,0 +1,25 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "docs/ARCHITECTURE.md",
+    "docs/DEVELOPMENT.md"
+  ],
+  "watcher": {
+    "ignore": [
+      "target/**",
+      "third_party/rustls-reality/fuzz/corpus/**"
+    ]
+  },
+  "permission": {
+    "bash": {
+      "cargo check*": "allow",
+      "cargo test*": "allow",
+      "cargo clippy*": "allow",
+      "cargo fmt --check*": "allow",
+      "cargo deny*": "allow",
+      "./scripts/sign-release.sh*": "deny",
+      "./scripts/package-release.sh*": "ask",
+      "./scripts/soak.sh*": "ask"
+    }
+  }
+}
