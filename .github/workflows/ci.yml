@@ -222,7 +222,7 @@ jobs:
 
       - name: Install QEMU user emulation (aarch64)
         if: matrix.use_zigbuild
-        run: sudo apt-get update && sudo apt-get install -y qemu-user-static
+        run: sudo apt-get update && sudo apt-get install -y qemu-user
 
       - name: Verify static binary
         run: |
@@ -230,8 +230,8 @@ jobs:
           file "$BIN" | grep -E 'statically linked|static-pie'
           if [ "${{ matrix.use_zigbuild }}" = "true" ]; then
             file "$BIN" | grep -i aarch64
-            qemu-aarch64-static "$BIN" --version
-            qemu-aarch64-static "$BIN" check-config --config examples/reality-vless/server.toml
+            qemu-aarch64 "$BIN" --version
+            qemu-aarch64 "$BIN" check-config --config examples/reality-vless/server.toml
           else
             "$BIN" --version
             "$BIN" check-config --config examples/reality-vless/server.toml
