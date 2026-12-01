@@ -1,25 +1,26 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "instructions": [
-    "docs/ARCHITECTURE.md",
-    "docs/DEVELOPMENT.md"
-  ],
   "watcher": {
     "ignore": [
       "target/**",
       "third_party/rustls-reality/fuzz/corpus/**"
     ]
   },
-  "permission": {
-    "bash": {
-      "cargo check*": "allow",
-      "cargo test*": "allow",
-      "cargo clippy*": "allow",
-      "cargo fmt --check*": "allow",
-      "cargo deny*": "allow",
-      "./scripts/sign-release.sh*": "deny",
-      "./scripts/package-release.sh*": "ask",
-      "./scripts/soak.sh*": "ask"
-    }
-  }
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "cargo check *", "effect": "allow" },
+    { "action": "shell", "resource": "cargo test *", "effect": "allow" },
+    { "action": "shell", "resource": "cargo build *", "effect": "allow" },
+    { "action": "shell", "resource": "cargo clippy *", "effect": "allow" },
+    { "action": "shell", "resource": "cargo fmt *", "effect": "allow" },
+    { "action": "shell", "resource": "cargo deny *", "effect": "allow" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "*sign-release.sh *", "effect": "deny" },
+    { "action": "shell", "resource": "*package-release.sh *", "effect": "ask" },
+    { "action": "shell", "resource": "*soak.sh *", "effect": "ask" },
+    { "action": "edit", "resource": "third_party/rustls-reality/*", "effect": "ask" },
+    { "action": "read", "resource": "*minisign.key", "effect": "deny" }
+  ]
 }

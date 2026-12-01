@@ -64,7 +64,7 @@ SkadiCore — это попытка собрать в одном ядре сил
 - [x] Observability: Prometheus `/metrics`, `/healthz`, `--log-format`.
 - [x] CI: `fmt`, `clippy`, `test`, `audit`, `deny`, tarpaulin ≥70%.
 - [x] Fuzz-таргеты SOCKS5/VLESS; 29+ автотестов (парсеры + TLS/REALITY e2e).
-- [x] Документация: `docs/`, `.cursor/` для AI-агентов.
+- [x] Документация: `docs/`, `AGENTS.md` для AI-агентов.
 
 **В работе:**
 
@@ -343,7 +343,7 @@ cargo audit
 
 | Этап | Статус | Описание |
 |---|---|---|
-| 0. Фундамент | ✅ | Workspace, CI, типы, `.cursor/` |
+| 0. Фундамент | ✅ | Workspace, CI, типы, `AGENTS.md` |
 | 1. TCP-прокси | 🟢 | Релей, idle/lifetime, max_connections, load e2e |
 | 2. SOCKS5 | ✅ | CONNECT + auth + fuzz + TLS e2e |
 | 3. TLS inbound | ✅ | PEM, SNI, ALPN, TLS 1.3 |

@@ -1,7 +1,7 @@
 target/
 .git/
 .github/
-.cursor/
+.opencode/
 **/*.md
 examples/
 **/tests/

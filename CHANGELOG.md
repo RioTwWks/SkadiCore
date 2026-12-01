@@ -142,7 +142,7 @@
 #### Документация и примеры
 
 - `README`, `docs/*`, `examples/` (REALITY, VLESS TLS, SOCKS5 TLS, client, soak)
-- **`CONTRIBUTING.md`**, `.cursor/` для AI-агентов
+- **`CONTRIBUTING.md`**, `AGENTS.md` для AI-агентов
 - **`docs/RELEASING.md`** — теги и GitHub Releases
 
 ### Changed

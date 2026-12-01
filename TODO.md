@@ -6,7 +6,7 @@
 Лицензия: AGPL-3.0-or-later  
 Статус: **MVP v1 готов** (этапы 0–8 завершены; этапы 9–10 — в работе)
 
-> Последняя актуализация: 2026-09-11. См. также `README.md` и `.cursor/context.md`.
+> Последняя актуализация: 2026-09-11. См. также `README.md`.
 
 ---
 
@@ -39,7 +39,7 @@
 - [x] Базовые типы: `UserId`, `Session`, `Endpoint`
 - [x] Тип `Protocol` (enum для SOCKS5/VLESS) + `EnabledProtocols` в `skadi-core`
 - [x] Иерархия ошибок через `thiserror`, контекст через `anyhow`
-- [x] `.cursor/` — вспомогательные файлы для AI-агентов
+- [x] `AGENTS.md` — правила для AI-агентов
 
 **Критерий готовности:** `cargo run` запускается, пишет структурированный
 лог, CI зелёный. ✅ **Выполнен.**
@@ -250,13 +250,14 @@
 
 ## 📍 Следующие приоритеты
 
-1. ~~**Кросс-компиляция musl** (этап 10)~~ — x86_64 + aarch64 ✅
-2. ~~**Кросс-компиляция Windows/macOS** (этап 10)~~ — CI + release ✅
-3. ~~**GitHub Releases** (этап 10)~~ — workflow на тег `v*` ✅
-4. ~~**UDP/Mux/Vision** (этап 4)~~ — UDP + Mux TCP/UDP/XUDP + flow reject + XUDP hit ✅
-5. ~~**TLS outbound** (этап 3)~~ ✅
-6. ~~**cargo miri + criterion** (этап 9)~~ ✅
-7. ~~**Smoke-доки**~~ ✅ — `curl --socks5`, `openssl s_client` в DEVELOPMENT.md
+1. После тега **`v0.1.3`**: накопить следующий `[Unreleased]`.
+2. Расширенная crypto-agility (доп. KEM) — по необходимости.
+
+### Что НЕ делать сейчас
+
+- OpenTelemetry до стабилизации метрик Prometheus
+- NFQUEUE / sonicdpi в ядре
+- Нативный QUIC rewrite Hy2/TUIC (пока binary wrappers достаточны)
 
 ---
 
