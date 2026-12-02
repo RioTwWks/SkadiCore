@@ -13,7 +13,7 @@
 
 ### Security
 
-- `cargo deny` / `cargo audit`: ignore `RUSTSEC-2026-0620` (curve25519-dalek AVX-512 backend, не собирается на stable; 4.1.3 тянется через vendored rustls и не имеет фикса в 4.x). Остальные advisory (`tokio`, `rustix`, `rustls-webpki`, `webpki-roots`, `etherparse`, `heapless`) закрываются `cargo update`.
+- `cargo deny` / `cargo audit`: ignore `RUSTSEC-2026-0620` (curve25519-dalek AVX-512 backend, не собирается на stable; 4.1.3 тянется через vendored rustls и не имеет фикса в 4.x). Advisory `tokio`, `rustix`, `rustls-webpki`, `webpki-roots`, `etherparse` закрыты `cargo update`. `heapless` 0.8 остаётся unsound-warning'ом — фикс `>=0.9.4` требует bump `netstack-smoltcp`→`smoltcp` 0.14 (breaking), вынесен отдельно.
 
 ## [0.1.3] - 2026-09-27
 
