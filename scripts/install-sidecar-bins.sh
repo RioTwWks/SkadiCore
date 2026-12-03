@@ -33,7 +33,10 @@ download() {
     return 0
   fi
   echo "download $url -> $out"
-  curl -fsSL -o "$out" "$url"
+  # --retry-all-errors also retries on 404: an upstream release may not be
+  # published yet (assets upload after the tag is created). Without it CI
+  # fails in the race where the pinned version outpaces the release publish.
+  curl -fsSL --retry 10 --retry-all-errors --retry-delay 10 -o "$out" "$url"
   chmod +x "$out"
 }
 
@@ -45,7 +48,7 @@ if [[ "$INSTALL_AWG" == "1" ]]; then
   if [[ ! -x "$DEST/awg" ]]; then
     tmp="$(mktemp -d)"
     echo "download $awg_tools_url"
-    curl -fsSL -o "$tmp/awg-tools.zip" "$awg_tools_url"
+    curl -fsSL --retry 10 --retry-all-errors --retry-delay 10 -o "$tmp/awg-tools.zip" "$awg_tools_url"
     unzip -qo "$tmp/awg-tools.zip" -d "$tmp"
     install -m 0755 "$tmp"/ubuntu-22.04-amneziawg-tools/awg "$DEST/awg"
     rm -rf "$tmp"
