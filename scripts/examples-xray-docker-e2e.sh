@@ -25,6 +25,7 @@ HELPER_PIDS=()
 SKADI_PID=""
 XRAY_PID=""
 XRAY_CID=""
+SKADI_LOG=""
 
 cleanup() {
   local code=$?
@@ -37,6 +38,11 @@ cleanup() {
   for pid in "${HELPER_PIDS[@]:-}"; do
     kill "${pid}" >/dev/null 2>&1 || true
   done
+  # При падении вытаскиваем хвост лога skadicore в CI-вывод, пока WORKDIR не стёрт.
+  if [[ "${code}" -ne 0 && -n "${SKADI_LOG}" && -f "${SKADI_LOG}" ]]; then
+    printf '==> skadicore log tail:\n' >&2
+    tail -n 60 "${SKADI_LOG}" >&2 || true
+  fi
   rm -rf "${WORKDIR}"
   exit "${code}"
 }
@@ -55,6 +61,21 @@ s.bind(("127.0.0.1", 0))
 print(s.getsockname()[1])
 s.close()
 PY
+}
+
+# Ожидание, пока порт начнёт принимать TCP-соединения (ready-check вместо
+# фиксированного sleep: на загруженном CI-раннере Docker/Xray стартуют дольше).
+wait_for_port() {
+  local host="$1" port="$2" retries="${3:-50}" delay="${4:-0.2}"
+  local i
+  for ((i = 0; i < retries; i++)); do
+    if (echo >/dev/tcp/"$host"/"$port") 2>/dev/null; then
+      return 0
+    fi
+    sleep "$delay"
+  done
+  printf 'timeout waiting for %s:%s\n' "$host" "$port" >&2
+  return 1
 }
 
 start_tcp_echo() {
@@ -100,7 +121,7 @@ PY
   HELPER_PIDS+=($!)
 }
 
-socks5_echo_check() {
+socks5_echo_check_once() {
   local socks_port="$1" echo_port="$2" payload="$3"
   python3 - "$socks_port" "$echo_port" "$payload" <<'PY'
 import socket, struct, sys
@@ -125,6 +146,23 @@ assert got == payload, (got, payload)
 s.close()
 print("ok", payload.decode())
 PY
+}
+
+# Echo-проверка с ретраями: первый контакт с только что поднятым Xray может
+# оборваться по RST (гонка инициализации REALITY/XHTTP), ретрай это лечит.
+socks5_echo_check() {
+  local socks_port="$1" echo_port="$2" payload="$3"
+  local attempt
+  for attempt in 1 2 3 4 5; do
+    if socks5_echo_check_once "$socks_port" "$echo_port" "$payload"; then
+      return 0
+    fi
+    if [[ "$attempt" -lt 5 ]]; then
+      log "socks5 echo check failed, retrying (attempt ${attempt}/5)"
+      sleep 1
+    fi
+  done
+  die "socks5 echo check failed after 5 attempts"
 }
 
 resolve_skadicore() {
@@ -168,10 +206,12 @@ docker_available() {
 start_skadi() {
   local cfg="$1"
   local skadi="$2"
-  "${skadi}" --config "${cfg}" &
+  local proxy_port="$3"
+  SKADI_LOG="${WORKDIR}/skadicore.log"
+  RUST_LOG="${RUST_LOG:-info}" "${skadi}" --config "${cfg}" >"${SKADI_LOG}" 2>&1 &
   SKADI_PID=$!
-  sleep 0.6
   kill -0 "${SKADI_PID}" 2>/dev/null || die "skadicore exited immediately"
+  wait_for_port 127.0.0.1 "${proxy_port}" || die "skadicore did not start listening"
 }
 
 stop_skadi() {
@@ -184,23 +224,24 @@ stop_skadi() {
 
 start_xray() {
   local config_path="$1"
+  local socks_port="$2"
   if docker_available; then
     log "starting Xray in Docker (${XRAY_IMAGE})"
     docker pull -q "${XRAY_IMAGE}" >/dev/null
     XRAY_CID="$(docker run -d --network host \
       -v "${config_path}:/etc/xray/config.json:ro" \
       "${XRAY_IMAGE}")"
-    sleep 1.2
     docker inspect -f '{{.State.Running}}' "${XRAY_CID}" | grep -q true \
       || die "xray container not running; logs: $(docker logs "${XRAY_CID}" 2>&1 | tail -40)"
+    wait_for_port 127.0.0.1 "${socks_port}" || die "xray SOCKS inbound did not start"
   else
     log "Docker unavailable — using host Xray binary"
     local xray
     xray="$(resolve_xray_host)"
     "${xray}" run -c "${config_path}" >/dev/null 2>&1 &
     XRAY_PID=$!
-    sleep 1.2
     kill -0 "${XRAY_PID}" 2>/dev/null || die "host xray exited immediately"
+    wait_for_port 127.0.0.1 "${socks_port}" || die "host xray SOCKS inbound did not start"
   fi
 }
 
@@ -272,8 +313,8 @@ EOF
     "${ROOT}/examples/reality-vless/client-xray.json" \
     "${client_cfg}" "${proxy_port}" "${socks_port}"
 
-  start_skadi "${server_cfg}" "${skadi}"
-  start_xray "${client_cfg}"
+  start_skadi "${server_cfg}" "${skadi}" "${proxy_port}"
+  start_xray "${client_cfg}" "${socks_port}"
   socks5_echo_check "${socks_port}" "${echo_port}" "hello-reality-vless-example"
   stop_xray
   stop_skadi
@@ -317,8 +358,8 @@ EOF
     "${ROOT}/examples/vless-tls/client-xray.json" \
     "${client_cfg}" "${proxy_port}" "${socks_port}"
 
-  start_skadi "${server_cfg}" "${skadi}"
-  start_xray "${client_cfg}"
+  start_skadi "${server_cfg}" "${skadi}" "${proxy_port}"
+  start_xray "${client_cfg}" "${socks_port}"
   socks5_echo_check "${socks_port}" "${echo_port}" "hello-vless-tls-example"
   stop_xray
   stop_skadi
@@ -355,8 +396,8 @@ EOF
     "${ROOT}/examples/reality-xhttp-vless/client-xray.json" \
     "${client_cfg}" "${proxy_port}" "${socks_port}"
 
-  start_skadi "${server_cfg}" "${skadi}"
-  start_xray "${client_cfg}"
+  start_skadi "${server_cfg}" "${skadi}" "${proxy_port}"
+  start_xray "${client_cfg}" "${socks_port}"
   socks5_echo_check "${socks_port}" "${echo_port}" "hello-reality-xhttp-example"
   stop_xray
   stop_skadi
