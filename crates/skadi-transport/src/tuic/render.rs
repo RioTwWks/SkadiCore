@@ -28,8 +28,8 @@ certificate = "{cert}"
 private_key = "{key}"
 alpn = [{alpn}]
 
-[backend.quinn]
-congestion_control = "{cc}"
+[backend.quinn.congestion_control]
+controller = "{cc}"
 
 [experimental]
 drop_loopback = false
@@ -83,7 +83,9 @@ pub fn render_client_json(config: &TuicClientConfig) -> Result<String> {
   "backend": {{
     "mode": "quinn",
     "quinn": {{
-      "congestion_control": "{cc}"
+      "congestion_control": {{
+        "controller": "{cc}"
+      }}
     }}
   }},
   "local": {{
@@ -129,8 +131,8 @@ mod tests {
         assert!(toml.contains("dual_stack = false"));
         assert!(toml.contains("drop_loopback = false"));
         assert!(toml.contains("drop_private = false"));
-        assert!(toml.contains("[backend.quinn]"));
-        assert!(toml.contains("congestion_control = \"bbr\""));
+        assert!(toml.contains("[backend.quinn.congestion_control]"));
+        assert!(toml.contains("controller = \"bbr\""));
         assert!(!toml.contains("[server]"));
         assert!(!toml.contains("[quic"));
     }
@@ -150,6 +152,7 @@ mod tests {
         let json = render_client_json(&cfg).unwrap();
         assert!(json.contains("skip_cert_verify"));
         assert!(json.contains("1.2.3.4"));
+        assert!(json.contains("\"controller\": \"bbr\""));
         assert!(!json.contains("\"relay\""));
     }
 }

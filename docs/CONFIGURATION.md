@@ -538,9 +538,9 @@ alpn = ["h3"]
 Клиент: `examples/client-tuic/` (`TUIC_CLIENT_BINARY`). Пример сервера: `examples/tuic/`.
 
 Сгенерированный `tuic-server` TOML (Itsusinn TUIC v2.x, протокол v5):
-`dual_stack = false`, `[backend.quinn] congestion_control`, `[experimental]
-drop_loopback/drop_private = false` (иначе LAN/loopback режутся ACL — ломает e2e
-и доступ к private через туннель).
+`dual_stack = false`, `[backend.quinn.congestion_control] controller = "bbr"`,
+`[experimental] drop_loopback/drop_private = false` (иначе LAN/loopback режутся
+ACL — ломает e2e и доступ к private через туннель).
 
 ---
 
